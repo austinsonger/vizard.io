@@ -1,0 +1,75 @@
+repos:
+  - repo: meta
+    hooks:
+      - id: check-useless-excludes
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: detect-private-key
+      - id: detect-aws-credentials
+        args: ["--allow-missing-credentials"]
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
+      - id: mixed-line-ending
+        args: ["--fix=lf"]
+      # The skill layout is symlinks; these two catch a broken or clobbered link.
+      - id: check-symlinks
+      - id: destroyed-symlinks
+      - id: check-executables-have-shebangs
+      - id: check-shebang-scripts-are-executable
+
+  # Workflow and issue-form YAML is schema-checked, not just parsed.
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 0.37.4
+    hooks:
+      - id: check-github-workflows
+
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.7
+    hooks:
+      - id: actionlint
+
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.11.0.1
+    hooks:
+      - id: shellcheck
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.0
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: v0.18.1
+    hooks:
+      - id: markdownlint-cli2
+
+  - repo: https://github.com/editorconfig-checker/editorconfig-checker.python
+    rev: 3.4.0
+    hooks:
+      - id: editorconfig-checker
+        # Markdown is markdownlint's; its list continuations are 3-space by design.
+        exclude: \.md$
+
+  - repo: local
+    hooks:
+      - id: link-agent-skills
+        name: "Sync .agents/skills symlinks"
+        entry: .agents/scripts/link-skills.sh
+        language: script
+        pass_filenames: false
+        files: ^\.agents/skills/|^\.claude/skills/|^\.cursor/skills/
+      - id: check-agent-mcp
+        name: "Verify MCP configs are current"
+        entry: .agents/scripts/sync-mcp.sh check
+        language: script
+        pass_filenames: false
+        files: ^\.agents/mcp/
